@@ -1,23 +1,36 @@
 <template>
   <div class="collection-page pb-5">
 
-    <div class="hero-section" style="background-color: #f8f9fa; padding: 60px 0;">
+    <div class="hero-section" style="background-color: #f0f7f8; padding: 60px 0;">
       <div class="container-fluid px-4 px-xl-5">
         <div class="row align-items-center">
           <div class="col-md-6 text-center text-md-start mb-4 mb-md-0 pl-md-5">
-            <h1 class="fw-bold mb-3 display-5 text-dark" style="letter-spacing: -1px;">Tất Cả Kính Cường Lực</h1>
-            <p class="text-secondary mb-4 fs-5">Bảo vệ màn hình cao cấp cho iPhone, Samsung và Pixel.</p>
+            <h1 class="fw-bold mb-3 display-5 text-dark" style="letter-spacing: -1px;" v-html="heroData.title"></h1>
+            <p v-if="heroData.desc" class="text-secondary mb-4 fs-5">{{ heroData.desc }}</p>
             <div class="d-flex justify-content-center justify-content-md-start align-items-center gap-2 mb-4">
               <div class="text-warning fs-5">
                 <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
                   class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
               </div>
-              <span class="text-dark small fw-medium">Hơn 2.600+ Khách hàng hài lòng</span>
+              <span class="text-dark small fw-medium">{{ heroData.customers }}</span>
+            </div>
+            <div class="d-flex justify-content-center justify-content-md-start gap-4">
+              <div class="text-center">
+                <i class="bi bi-eye-slash fs-3" style="color: #2b7074 !important;"></i>
+                <div class="small fw-medium mt-1 text-dark">Chống Nhìn Trộm 28°</div>
+              </div>
+              <div class="text-center">
+                <i class="bi bi-droplet fs-3" style="color: #2b7074 !important;"></i>
+                <div class="small fw-medium mt-1 text-dark">Độ Nét HD</div>
+              </div>
+              <div class="text-center">
+                <i class="bi bi-layers fs-3" style="color: #2b7074 !important;"></i>
+                <div class="small fw-medium mt-1 text-dark">Vừa Vặn Tuyệt Đối</div>
+              </div>
             </div>
           </div>
           <div class="col-md-6 text-center">
-            <img src="https://via.placeholder.com/500x300/e9ecef/212529?text=All+Screen+Protectors"
-              alt="Tất Cả Kính Cường Lực" class="img-fluid rounded-4" style="max-height: 350px;">
+            <img :src="heroData.img" alt="Banner Kính Chống Nhìn Trộm" class="img-fluid rounded-4" style="max-height: 380px;">
           </div>
         </div>
       </div>
@@ -33,12 +46,11 @@
               Loại Kính <span class="toggle-icon" :class="{ 'expanded': isTypeExpanded }"></span>
             </h6>
             <div v-show="isTypeExpanded">
-              <div class="form-check custom-checkbox mb-2" v-for="type in dynamicTypes" :key="type.name">
-                <input class="form-check-input" type="checkbox" :id="type.name" :value="type.name"
+              <div class="form-check custom-checkbox mb-2">
+                <input class="form-check-input" type="checkbox" id="typePrivacyAll" value="Kính Chống Nhìn Trộm"
                   v-model="selectedTypes">
-                <label class="form-check-label text-secondary" :for="type.name">
-                  {{ type.name }} <span class="text-muted">({{ type.count }})</span>
-                </label>
+                <label class="form-check-label text-secondary" for="typePrivacyAll">Kính Chống Nhìn Trộm <span
+                    class="text-muted">({{ basePrivacyProducts.length }})</span></label>
               </div>
             </div>
           </div>
@@ -197,8 +209,11 @@
             selectedProduct.oldPrice.toFixed(2) }}</span>
         </div>
         <div class="small text-dark mb-4 lh-base">
-          <a href="#" class="text-dark text-decoration-underline">Phí vận chuyển</a> được tính khi thanh toán.
+          <a href="#" class="text-dark text-decoration-underline">Phí vận chuyển</a> được tính khi thanh toán.<br>
         </div>
+        <p class="small text-secondary mb-4 lh-base" style="font-size: 0.9rem;">
+          Kính Cường Lực Chống Nhìn Trộm LATRA là sự lựa chọn bảo vệ tối ưu và bảo mật tốt nhất dành cho thiết bị của bạn.
+        </p>
 
         <div class="d-flex gap-2 mb-3">
           <div
@@ -208,11 +223,13 @@
             <span class="fw-medium text-dark">{{ quantity }}</span>
             <i class="bi bi-plus fs-5 cursor-pointer" @click="quantity++"></i>
           </div>
+
           <button class="btn flex-grow-1 rounded-pill fw-bold text-white bg-dark" data-bs-toggle="offcanvas"
             data-bs-target="#globalCartSidebar" @click="addToCart(selectedProduct, quantity)">
             Thêm Vào Giỏ
           </button>
         </div>
+
         <button class="btn w-100 rounded-pill text-white mb-2 py-3" style="background-color: #5a31f4;">
           Mua ngay qua <span class="fw-bold fs-5" style="letter-spacing: -1px;">shop</span>
         </button>
@@ -224,15 +241,64 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { type Product, addToCart, allProducts } from '@/store'
+
+const route = useRoute()
+
+// KIỂM TRA ĐƯỜNG LINK (ROUTE) ĐỂ TỰ ĐỘNG CHUYỂN ĐỔI CHẾ ĐỘ
+const pageMode = computed(() => {
+  const path = route.path.toLowerCase()
+  if (path.includes('iphone')) return 'iphone'
+  if (path.includes('samsung')) return 'samsung'
+  return 'all'
+})
+
+// DỮ LIỆU BANNER ĐƯỢC THAY ĐỔI THEO MODE
+const heroData = computed(() => {
+  if (pageMode.value === 'iphone') {
+    return {
+      title: 'Kính Chống Nhìn Trộm<br>iPhone',
+      desc: '',
+      customers: 'Hơn 1.500+ Khách hàng hài lòng',
+      img: 'https://int.buypeel.com/cdn/shop/files/callout_privacy-glassArtboard-1.png?v=1744605416&width=750'
+    }
+  }
+  if (pageMode.value === 'samsung') {
+    return {
+      title: 'Kính Chống Nhìn Trộm<br>Samsung Galaxy',
+      desc: '',
+      customers: 'Hơn 450+ Khách hàng hài lòng',
+      img: 'https://int.buypeel.com/cdn/shop/files/collection_Samsung-Privacy.png?v=1744902405&width=750'
+    }
+  }
+  return { // Mặc định cho Shop All
+    title: 'Tất Cả Kính Chống Nhìn Trộm',
+    desc: 'Bảo vệ sự riêng tư của bạn. Dành cho iPhone và Samsung.',
+    customers: 'Hơn 1.500+ Khách hàng hài lòng',
+    img: 'https://int.buypeel.com/cdn/shop/files/callout_privacy-glassArtboard-1.png?v=1744605416&width=750'
+  }
+})
+
+// LỌC DỮ LIỆU TỪ STORE CHO TỪNG LOẠI
+const basePrivacyProducts = computed(() => {
+  return allProducts.filter(p => {
+    // Chỉ lấy Kính chống nhìn trộm
+    if (p.type !== 'Kính Chống Nhìn Trộm') return false
+    
+    // Lọc theo Dòng máy
+    if (pageMode.value === 'iphone') return p.models.some(m => m.includes('iPhone'))
+    if (pageMode.value === 'samsung') return p.models.some(m => m.includes('Galaxy'))
+    
+    return p.models.some(m => m.includes('iPhone') || m.includes('Galaxy')) // Shop all
+  })
+})
 
 const isTypeExpanded = ref(true)
 const isPhoneModelExpanded = ref(true)
 const isFeaturesExpanded = ref(true)
-
 const currentPage = ref(1)
 const itemsPerPage = 12
-
 const selectedProduct = ref<Product | null>(null)
 const quantity = ref(1)
 const selectedTypes = ref<string[]>([])
@@ -251,33 +317,27 @@ const clearFilters = () => {
   selectedModels.value = []
   selectedFeatures.value = []
 }
+
 const toggleShowModels = () => { showAllModels.value = !showAllModels.value }
 
-// Tự động gom Loại Kính (Glass / Privacy) từ Store
-const dynamicTypes = computed(() => {
-  const counts: Record<string, number> = {}
-  allProducts.forEach(p => counts[p.type] = (counts[p.type] || 0) + 1)
-  return Object.keys(counts).map(name => ({ name, count: counts[name] }))
-})
-
-// Tự động gom Dòng Máy
+// TỰ ĐỘNG GOM DÒNG MÁY THEO DỮ LIỆU
 const dynamicPhoneModels = computed(() => {
   const counts: Record<string, number> = {}
-  allProducts.forEach(p => p.models.forEach(m => counts[m] = (counts[m] || 0) + 1))
+  basePrivacyProducts.value.forEach(p => p.models.forEach(m => counts[m] = (counts[m] || 0) + 1))
   return Object.keys(counts).map(name => ({ name, count: counts[name] }))
 })
 const visiblePhoneModels = computed(() => showAllModels.value ? dynamicPhoneModels.value : dynamicPhoneModels.value.slice(0, 10))
 
-// Tự động gom Tính Năng
+// TỰ ĐỘNG GOM TÍNH NĂNG
 const dynamicFeatures = computed(() => {
   const counts: Record<string, number> = {}
-  allProducts.forEach(p => p.features.forEach(f => counts[f] = (counts[f] || 0) + 1))
+  basePrivacyProducts.value.forEach(p => p.features.forEach(f => counts[f] = (counts[f] || 0) + 1))
   return Object.keys(counts).map(name => ({ name, count: counts[name] }))
 })
 
-// BỘ LỌC & SẮP XẾP ĐÃ VIỆT HÓA
+// XỬ LÝ LỌC & SẮP XẾP SẢN PHẨM CUỐI CÙNG
 const filteredAndSortedProducts = computed(() => {
-  let result = allProducts
+  let result = basePrivacyProducts.value
   if (selectedTypes.value.length > 0) result = result.filter(p => selectedTypes.value.includes(p.type))
   if (selectedModels.value.length > 0) result = result.filter(p => p.models.some(m => selectedModels.value.includes(m)))
   if (selectedFeatures.value.length > 0) result = result.filter(p => p.features.some(f => selectedFeatures.value.includes(f)))
@@ -298,156 +358,41 @@ const paginatedProducts = computed(() => {
   const end = start + itemsPerPage
   return filteredAndSortedProducts.value.slice(start, end)
 })
+
+// BẮT SỰ KIỆN KHI CHUYỂN TRANG
+watch(pageMode, () => {
+  clearFilters()
+  currentPage.value = 1
+})
 </script>
 
 <style scoped>
-.collection-page {
-  font-family: 'Inter', -apple-system, sans-serif;
-}
-
-.custom-checkbox .form-check-input {
-  border-radius: 2px;
-  border-color: #d2d2d7;
-  width: 1.1em;
-  height: 1.1em;
-  cursor: pointer;
-  margin-top: 0.2em;
-}
-
-.custom-checkbox .form-check-input:checked {
-  background-color: #212529;
-  border-color: #212529;
-}
-
-.custom-checkbox label {
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.custom-select:focus {
-  outline: none;
-  box-shadow: 0 0 0 1px #000;
-  border-color: #000;
-}
-
-.product-card {
-  cursor: pointer;
-}
-
-.mix-blend-multiply {
-  mix-blend-mode: multiply;
-}
-
-/* --- CODE FIX HIỆU ỨNG ẢNH ĐÈ NHAU --- */
-.product-card .main-img {
-  opacity: 1;
-  transition: opacity 0.3s ease;
-}
-
-.product-card:hover .main-img {
-  opacity: 0;
-  /* Ẩn ảnh chính đi khi hover */
-}
-
-.product-card .hover-img {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.product-card:hover .hover-img {
-  opacity: 1;
-  /* Hiện ảnh số 2 lên khi hover */
-}
-
-/* ------------------------------------ */
-
-.product-card .add-to-cart-btn {
-  opacity: 0;
-  bottom: 10px;
-  width: 85%;
-  padding: 12px 0;
-  transition: all 0.3s ease;
-  z-index: 2;
-  font-size: 0.9rem;
-  background-color: #ffffff;
-  color: #000000;
-  border: none;
-}
-
-.product-card:hover .add-to-cart-btn {
-  opacity: 1;
-  bottom: 20px;
-}
-
-.product-card .add-to-cart-btn:hover {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-}
-
-.product-card:hover .product-title {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.quick-view-btn {
-  opacity: 0;
-  transform: scale(0.9);
-  transition: all 0.2s ease;
-  z-index: 3;
-}
-
-.product-card:hover .quick-view-btn {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.quick-view-btn:hover {
-  transform: scale(1.1) !important;
-}
-
-.toggle-icon {
-  width: 14px;
-  height: 14px;
-  position: relative;
-  display: inline-block;
-  transition: transform 0.4s ease;
-}
-
-.toggle-icon::before,
-.toggle-icon::after {
-  content: "";
-  position: absolute;
-  background-color: #212529;
-  transition: transform 0.4s ease;
-}
-
-.toggle-icon::before {
-  top: 6px;
-  left: 0;
-  width: 14px;
-  height: 2px;
-}
-
-.toggle-icon::after {
-  top: 0;
-  left: 6px;
-  width: 2px;
-  height: 14px;
-}
-
-.toggle-icon.expanded {
-  transform: rotate(180deg);
-}
-
-.toggle-icon.expanded::after {
-  transform: rotate(90deg);
-}
-
-.cursor-pointer {
-  cursor: pointer;
-}
-
-.cursor-pointer:hover {
-  opacity: 0.8;
-}
+.collection-page { font-family: 'Inter', -apple-system, sans-serif; }
+.custom-checkbox .form-check-input { border-radius: 2px; border-color: #d2d2d7; width: 1.1em; height: 1.1em; cursor: pointer; margin-top: 0.2em; }
+.custom-checkbox .form-check-input:checked { background-color: #212529; border-color: #212529; }
+.custom-checkbox label { cursor: pointer; font-size: 0.9rem; }
+.custom-select:focus { outline: none; box-shadow: 0 0 0 1px #000; border-color: #000; }
+.product-card { cursor: pointer; }
+.mix-blend-multiply { mix-blend-mode: multiply; }
+/* --- FIX ẢNH CHỒNG ĐÈ --- */
+.product-card .main-img { opacity: 1; transition: opacity 0.3s ease; }
+.product-card:hover .main-img { opacity: 0; }
+.product-card .hover-img { opacity: 0; transition: opacity 0.3s ease; }
+.product-card:hover .hover-img { opacity: 1; }
+/* ------------------------ */
+.product-card .add-to-cart-btn { opacity: 0; bottom: 10px; width: 85%; padding: 12px 0; transition: all 0.3s ease; z-index: 2; font-size: 0.9rem; background-color: #ffffff; color: #000000; border: none; }
+.product-card:hover .add-to-cart-btn { opacity: 1; bottom: 20px; }
+.product-card .add-to-cart-btn:hover { background-color: #000000 !important; color: #ffffff !important; }
+.product-card:hover .product-title { text-decoration: underline; text-underline-offset: 3px; }
+.quick-view-btn { opacity: 0; transform: scale(0.9); transition: all 0.2s ease; z-index: 3; }
+.product-card:hover .quick-view-btn { opacity: 1; transform: scale(1); }
+.quick-view-btn:hover { transform: scale(1.1) !important; }
+.toggle-icon { width: 14px; height: 14px; position: relative; display: inline-block; transition: transform 0.4s ease; }
+.toggle-icon::before, .toggle-icon::after { content: ""; position: absolute; background-color: #212529; transition: transform 0.4s ease; }
+.toggle-icon::before { top: 6px; left: 0; width: 14px; height: 2px; }
+.toggle-icon::after { top: 0; left: 6px; width: 2px; height: 14px; }
+.toggle-icon.expanded { transform: rotate(180deg); }
+.toggle-icon.expanded::after { transform: rotate(90deg); }
+.cursor-pointer { cursor: pointer; }
+.cursor-pointer:hover { opacity: 0.8; }
 </style>
